@@ -11,6 +11,9 @@ from pathlib import Path
 sys.dont_write_bytecode=True
 from ci_support import check,now,project_path,read_result,run_command,sha256,summarize_checks,validate_record,audit_hashes,result_revision,require_fresh_result
 
+from audit_acceptance import opening_status, measured_fit_status, press_fit_status, proof_status, bound_record, bom_issues, number
+from package_project import manifest_issues
+
 DEFAULT_ROOT=Path(__file__).resolve().parents[1]
 REQUIREMENTS={
  'R01':'Self-contained version ZIP and frozen layout','R02':'400 mm beam','R03':'Two printed press-fit brackets',
@@ -57,7 +60,7 @@ class CI:
         if (self.root/'MANIFEST.sha256').is_file():
             try:
                 hashes={line.split('  ',1)[1]:line.split('  ',1)[0] for line in (self.root/'MANIFEST.sha256').read_text().splitlines() if line.strip()}
-                self.manifest_before={'files':len(hashes),'issues':audit_hashes(self.root,hashes)}
+                self.manifest_before={'files':len(hashes),'issues':manifest_issues(self.root,hashes)}
             except Exception as exc:self.manifest_before={'files':0,'issues':[str(exc)]}
 
     def record(self,*args,**kwargs):
@@ -66,7 +69,7 @@ class CI:
         return c
 
     def remember_sources(self):
-        names=['config/design.json','requirement.md','scripts/run_ci.py','scripts/ci_support.py','scripts/build_cad.py','scripts/calculate.py','scripts/check_geometric_fit.py','scripts/run_fem.py','scripts/render_fem.py','scripts/corrective_actions.py','config/design_v1_reference.json','config/design_v2_candidate.json']
+        names=['config/design.json','requirement.md','scripts/run_ci.py','scripts/ci_support.py','scripts/build_cad.py','scripts/calculate.py','scripts/check_geometric_fit.py','scripts/run_fem.py','scripts/render_fem.py','scripts/corrective_actions.py','scripts/audit_acceptance.py','scripts/package_project.py','config/design_v1_reference.json','config/design_v2_candidate.json']
         names += [p.relative_to(self.root).as_posix() for p in sorted((self.root/'tests').glob('test_*.py'))]
         for name in names:
             if (self.root/name).is_file():self.executed_sources.setdefault(name,sha256(self.root/name))
@@ -100,14 +103,14 @@ class CI:
         m=re.search(r'Ran\s+(\d+)\s+tests?',result['stdout']+'\n'+result['stderr'])
         self.unit_count=int(m.group(1)) if m else 0
         transcript=result['stdout']+'\n'+result['stderr']
-        mandatory_modules=['test_ci_runner','test_calculations','test_geometric_fit','test_corrective_actions']
+        mandatory_modules=['test_ci_runner','test_calculations','test_geometric_fit','test_corrective_actions','test_audit_acceptance']
         modules_executed=all(name+'.' in transcript for name in mandatory_modules)
-        ok=result['returncode']==0 and self.unit_count>=46 and modules_executed
+        ok=result['returncode']==0 and self.unit_count>=53 and modules_executed
         self.functional=self.functional and ok
         self.stages.append({k:v for k,v in result.items() if k not in ['stdout','stderr']}|{'name':'unit_and_negative_tests','test_count':self.unit_count})
         self.record('unit_and_negative_tests',['R08','R15','R16'],'PASS' if ok else 'ERROR',
                     'Independent unit tests and deliberate-negative controls executed.',category='execution',
-                    observed={'exit_code':result['returncode'],'tests_run':self.unit_count,'mandatory_test_modules_executed':modules_executed},criterion='All four mandatory test modules executed; at least 46 tests; exit 0',
+                    observed={'exit_code':result['returncode'],'tests_run':self.unit_count,'mandatory_test_modules_executed':modules_executed},criterion='All five mandatory test modules executed; at least 53 tests; exit 0',
                     next_action='' if ok else 'Inspect the unittest failures in the CI log; repair implementation or fixtures without disabling controls.',evidence=[self.log_relative])
 
     def computational_stage(self,name,command,result_path,requirements):
@@ -143,7 +146,7 @@ class CI:
         manifest=self.root/'MANIFEST.sha256'
         if manifest.exists():
             hashes={line.split('  ',1)[1]:line.split('  ',1)[0] for line in manifest.read_text().splitlines() if line.strip()}
-            problems=self.manifest_before['issues'] if self.mode=='full' and self.manifest_before is not None else audit_hashes(self.root,hashes)
+            problems=self.manifest_before['issues'] if self.mode=='full' and self.manifest_before is not None else manifest_issues(self.root,hashes)
             message='Frozen static bytes verified before intentional full recomputation; refreeze newly generated outputs before packaging.' if self.mode=='full' else 'Static manifest byte hashes checked.'
             self.record('static_manifest',['R01'],'PASS' if not problems else 'FAIL',message,observed=problems,
                         criterion='No changed/missing static file',next_action='' if not problems else 'Restore changed files or rebuild an explicitly versioned package before freezing.',evidence=['MANIFEST.sha256'])
@@ -193,14 +196,11 @@ class CI:
     def bom_checks(self):
         p=self.root/'bom.csv'
         if not p.is_file():return
-        rows=list(csv.DictReader(p.open(newline='')));issues=[]
-        fields=set(rows[0]) if rows else set()
-        for alternatives in [{'part_number','catalogue_id','catalogue_number'},{'url','purchase_url','purchase_link'},{'currency'},{'unit_cost','unit_price','unit_price_currency','unit_price_original_currency'},{'notes'}]:
-            if not fields&alternatives:issues.append('Missing BOM column family: '+str(sorted(alternatives)))
-        links=[v for row in rows for v in row.values() if isinstance(v,str) and v.startswith('http')]
-        if len(rows)<5 or len(links)<5:issues.append('At least five purchased items and links required.')
-        self.record('bom_content',['R09'],'PASS' if not issues else 'FAIL','BOM schema and purchase links checked.',observed={'rows':len(rows),'issues':issues},
-                    criterion='Part numbers, prices, currency, links and notes',next_action='' if not issues else 'Complete the identified BOM fields with sourced values; keep currencies and historical quotes explicit.',evidence=['bom.csv'])
+        with p.open(newline='') as f: rows=list(csv.DictReader(f))
+        cfg=json.loads((self.root/'config/design.json').read_text())
+        issues=bom_issues(self.root,cfg,rows)
+        self.record('bom_content',['R09'],'PASS' if not issues else 'FAIL','Each purchased BOM row checked against configured identity, quantity, price arithmetic, HTTPS link and retained evidence.',observed={'rows':len(rows),'issues':issues},
+                    criterion='Exactly five configured purchased components, valid per-row data and evidence',next_action='' if not issues else 'Correct the identified BOM rows and restore catalogue evidence.',evidence=['bom.csv'])
 
     def google_doc_checks(self):
         p=self.root/'report/google_doc.json'
@@ -234,22 +234,33 @@ class CI:
             value=a.get(key);status='BLOCKED';message='No actual physical observation has been recorded.'
             if value is not None:
                 if key=='beam_length_mm':
-                    valid=isinstance(value,(float,int)) and not isinstance(value,bool) and abs(value-400)<=0.5
+                    valid=number(value) and abs(value-cfg['beam']['length_mm'])<=cfg['beam']['length_tolerance_mm']
                     status='PASS' if valid else 'FAIL';message='Actual finished beam length checked.'
                 elif key=='sleeve_projection_all_four_mm':
-                    valid=isinstance(value,list) and len(value)==4 and all(isinstance(x,(int,float)) and not isinstance(x,bool) and x>=cfg['anchors']['minimum_sleeve_projection_mm'] for x in value)
+                    valid=isinstance(value,list) and len(value)==4 and all(number(x) and x>=cfg['anchors']['minimum_sleeve_projection_mm'] for x in value)
                     status='PASS' if valid else 'FAIL';message='All four actual sleeve projections checked.'
                 elif key=='tube_openings_both_ends_mm':
-                    valid=isinstance(value,list) and len(value)==2 and all(isinstance(row,list) and len(row)==2 and all(isinstance(x,(int,float)) and not isinstance(x,bool) and x>0 for x in row) for row in value)
-                    status='PASS' if valid else 'FAIL';message='Both orthogonal opening dimensions at both ends recorded; selected fit and retention are separate gates.'
-                else:status,message=validate_record(self.root,value)
-                if key=='assembly_30N_proof_test' and status=='PASS' and value.get('load_N',0)<30:
-                    status='FAIL';message='Proof record does not establish a measured load of at least 30 N.'
+                    status,message=opening_status(cfg,value)
+                elif key=='selected_fit_coupon':status,message=measured_fit_status(self.root,cfg,a)
+                elif key=='press_fit_insertion_and_retention':status,message=press_fit_status(self.root,cfg,a)
+                elif key=='assembly_30N_proof_test':status,message=proof_status(self.root,cfg,value)
+                else:status,message=bound_record(self.root,value)
             self.record('physical:'+key,reqs,status,message,category='physical',observed=value,criterion='Authentic recorded measurement/test evidence',
                         next_action='' if status=='PASS' else 'Perform and document '+key.replace('_',' ')+'. Record observations, operator/date and evidence; simulation cannot approve this gate.',evidence=['config/physical_acceptance.json'])
         status,message=validate_record(self.root,{'status':'PASS','operator':a.get('operator'),'date':a.get('test_date'),'evidence_files':a.get('evidence_files',[])})
         self.record('physical:provenance',['R02','R03','R04','R05','R06'],status,message,category='physical',
                     next_action='' if status=='PASS' else 'Add genuine operator, date and retained evidence after actual qualification.',evidence=['config/physical_acceptance.json'])
+
+    def corrective_audit(self):
+        # Development candidate is deliberately inactive pending rebuilt native CAD and FEM.
+        # Do not permit completion of unrelated physical records to hide these known gaps.
+        for key,reqs,action in [
+            ('candidate_integration',['R01','R11','R13'],'Activate only after native CAD, STL, full FEM and reports are regenerated and independently checked.'),
+            ('anchor_contact_model',['R04','R05','R08'],'Resolve both transverse reaction axes, joint/contact load paths and complete EN 1992-4 anchor verification.'),
+            ('assembly_contact_and_displacement',['R03','R05','R13'],'Verify coupled load transfer, real joint clearance and complete service displacement.'),
+            ('axial_tolerance_and_installation',['R02','R03','R04','R15'],'Qualify axial tolerance, wall spacing and feasible assembly path.'),
+            ('washer_specification',['R04','R06','R09'],'Reconcile the retained washer ID tolerance with a controlling supplier specification.')]:
+            self.record('corrective:'+key,reqs,'BLOCKED','Open engineering corrective action; see V2_CORRECTIVE_AUDIT.md.',category='physical',criterion='Reviewed, source-bound corrective engineering evidence',next_action=action,evidence=['V2_CORRECTIVE_AUDIT.md'])
 
     def finish(self):
         changed=audit_hashes(self.root,self.executed_sources)
@@ -317,7 +328,7 @@ def main():
         ci.guarded('fem',lambda:ci.computational_stage('fem',[sys.executable,'scripts/run_fem.py','--root',str(ci.root),'--force' if args.mode=='full' else '--audit'],'results/fem_summary.json' if args.mode=='full' else 'results/fem_audit.json',['R05','R10','R12','R13']))
         if args.mode=='full':
             ci.guarded('fem_figure',lambda:ci.computational_stage('fem_figure',[sys.executable,'scripts/render_fem.py','--root',str(ci.root)],'results/fem_render.json',['R10']))
-        ci.guarded('artifacts',ci.artifacts);ci.guarded('physical',ci.physical)
+        ci.guarded('artifacts',ci.artifacts);ci.guarded('physical',ci.physical);ci.guarded('corrective_audit',ci.corrective_audit)
     return ci.finish()
 
 if __name__=='__main__':raise SystemExit(main())

@@ -1,6 +1,8 @@
 > **v2 development branch — not an engineering release.** See [publication status](V2_PUBLICATION.md) and [development notes](V2_DEVELOPMENT.md). The active geometry and inherited verification outputs remain the v1 baseline; the candidate is not yet qualified.
 
-# Beam wall mount v1
+**Current development status:** see [V2_CORRECTIVE_AUDIT.md](V2_CORRECTIVE_AUDIT.md). The inherited active design and reports are v1 evidence; candidate v2 geometry is not activated or released.
+
+# Beam wall mount — v2 development
 
 This project reconstructs the 400 mm purchased aluminum beam and two printed press-fit wall brackets from the conversation and the surviving v0 engineering report. The original v0 CAD, scripts and solver files were unavailable. **These are newly generated v1 artifacts, not recovered v0 files.** The source report and reconstruction record are retained in `evidence/`.
 

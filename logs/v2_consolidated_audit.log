@@ -1,0 +1,45 @@
+Python 3.9.25
+test_bom_checks_each_purchased_row (test_audit_acceptance.AuditAcceptanceTests) ... ok
+test_fit_requires_current_design_and_matching_coupon (test_audit_acceptance.AuditAcceptanceTests) ... ok
+test_full_fit_requires_actual_corners (test_audit_acceptance.AuditAcceptanceTests) ... ok
+test_manifest_consistency_and_explicit_notebook_exclusion (test_audit_acceptance.AuditAcceptanceTests) ... ok
+test_missing_and_bad_openings (test_audit_acceptance.AuditAcceptanceTests) ... ok
+test_press_fit_can_close_only_with_qualified_records (test_audit_acceptance.AuditAcceptanceTests) ... ok
+test_proof_needs_cases_and_actual_measurements (test_audit_acceptance.AuditAcceptanceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.013s
+
+OK
+test_blocked_only_is_nonzero (test_ci_runner.CIRunnerControls) ... ok
+test_error_is_not_a_design_strength_failure (test_ci_runner.CIRunnerControls) ... ok
+test_known_engineering_failure_cannot_be_green (test_ci_runner.CIRunnerControls) ... ok
+test_missing_next_action_is_rejected (test_ci_runner.CIRunnerControls) ... ok
+test_missing_physical_evidence_cannot_be_pass (test_ci_runner.CIRunnerControls) ... ok
+test_missing_requirement_mapping_is_rejected (test_ci_runner.CIRunnerControls) ... ok
+test_missing_stage_result_is_execution_error (test_ci_runner.CIRunnerControls) ... ok
+test_missing_stl_is_detected (test_ci_runner.CIRunnerControls) ... ok
+test_nonzero_child_process_is_retained_with_feedback (test_ci_runner.CIRunnerControls) ... ok
+test_path_traversal_is_rejected (test_ci_runner.CIRunnerControls) ... ok
+test_silent_exit_cannot_reuse_an_old_result (test_ci_runner.CIRunnerControls) ... ok
+test_stale_result_hash_is_detected (test_ci_runner.CIRunnerControls) ... ok
+test_unavailable_executable_is_execution_error (test_ci_runner.CIRunnerControls) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.058s
+
+OK
+test_CA01_core_tolerance_and_fixed_rib_geometry (test_corrective_actions.CorrectiveActionTests) ... ok
+test_CA03_continuous_coupon_coverage (test_corrective_actions.CorrectiveActionTests) ... ok
+test_CA04_sleeve_projection_and_fixture_stack (test_corrective_actions.CorrectiveActionTests) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+nominal PASS 13 of 13 regressions []
+min_opening PASS 13 of 13 regressions []
+max_opening PASS 13 of 13 regressions []
+nominal_min_plate PASS 13 of 13 regressions []
+min_opening_min_plate PASS 13 of 13 regressions []
+max_opening_min_plate PASS 13 of 13 regressions []

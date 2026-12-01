@@ -13,19 +13,24 @@ def digest(p):
     with p.open('rb') as f:
         for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
     return h.hexdigest()
+EXCLUDED={'mnist_classifier.ipynb'}  # Unrelated repository notebook; retain in Git, omit from engineering archive.
 def files(root):
-    return sorted(p for p in root.rglob('*') if p.is_file() and not any(x in p.parts for x in ['__pycache__','.venv','.git']) and p.suffix not in ['.pyc','.FCBak'])
+    return sorted(p for p in root.rglob('*') if p.is_file() and p.relative_to(root).as_posix() not in EXCLUDED and not any(x in p.parts for x in ['__pycache__','.venv','.git']) and p.suffix not in ['.pyc','.FCBak'])
 def static(root):
     return [p for p in files(root) if p.relative_to(root).as_posix() not in MUTABLE and p.relative_to(root).parts[0]!='logs'
             and not (p.relative_to(root).parts[0]=='results' and p.suffix in ['.json','.md','.txt'] and p.name!='fem_summary.json')]
-def verify(root):
-    hashes={line.split('  ',1)[1]:line.split('  ',1)[0] for line in (root/'MANIFEST.sha256').read_text().splitlines() if line}
-    issues=[]
+def manifest_issues(root,hashes):
+    root=Path(root).resolve();issues=[]
     for name,wanted in hashes.items():
         p=(root/name).resolve()
-        if not p.is_relative_to(root.resolve()) or not p.is_file() or digest(p)!=wanted:issues.append(name)
+        if not p.is_relative_to(root) or not p.is_file() or digest(p)!=wanted:issues.append('Changed/missing static file: '+name)
     expected=set(hashes);actual={p.relative_to(root).as_posix() for p in static(root)}
     issues += ['Unmanifested static file: '+n for n in sorted(actual-expected)]
+    issues += ['Manifest contains excluded/nonstatic file: '+n for n in sorted(expected-actual)]
+    return issues
+def verify(root):
+    hashes={line.split('  ',1)[1]:line.split('  ',1)[0] for line in (root/'MANIFEST.sha256').read_text().splitlines() if line}
+    issues=manifest_issues(root,hashes)
     print(json.dumps({'files_checked':len(hashes),'manifest_pass':not issues,'issues':issues},indent=2))
     return not issues
 def main():
