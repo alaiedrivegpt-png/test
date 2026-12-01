@@ -1,0 +1,20 @@
+{
+  "baseline_commit": "f0de2cf7310b5e7470b030cf3984fa37c398f59c",
+  "scope": "Observed remote execution summary; not a replacement for the complete original CI report",
+  "original_ci_control_unit_tests": {"pass": 13, "total": 13},
+  "new_corrective_unit_tests": {"pass": 3, "total": 3},
+  "analytical_regression": [
+    {"case":"nominal","pass":13,"total":13,"plug_vm_MPa":0.7455111684275487,"plate_stress_MPa":1.0252466999871843},
+    {"case":"min_opening","pass":13,"total":13,"plug_vm_MPa":0.8294195588889036,"plate_stress_MPa":1.0252466999871843},
+    {"case":"max_opening","pass":13,"total":13,"plug_vm_MPa":0.6727653173517943,"plate_stress_MPa":1.0252466999871843},
+    {"case":"nominal_min_plate","pass":13,"total":13,"plug_vm_MPa":0.7455111684275487,"plate_stress_MPa":1.0525854129204857},
+    {"case":"min_opening_min_plate","pass":13,"total":13,"plug_vm_MPa":0.8294195588889036,"plate_stress_MPa":1.0525854129204857},
+    {"case":"max_opening_min_plate","pass":13,"total":13,"plug_vm_MPa":0.6727653173517943,"plate_stress_MPa":1.0525854129204857}
+  ],
+  "full_suite_attempt": {"exit_code":1,"passed_tests":16,"import_errors":["test_calculations: numpy missing","test_geometric_fit: cadquery missing"],"remaining_original_tests_not_executed":30},
+  "full_engineering_regression_verified":false,
+  "native_candidate_cad_rebuilt":false,
+  "candidate_fem_executed":false,
+  "physical_qualification":false,
+  "remote_git_write_access":false
+}

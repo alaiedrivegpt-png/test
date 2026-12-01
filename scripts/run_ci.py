@@ -66,7 +66,7 @@ class CI:
         return c
 
     def remember_sources(self):
-        names=['config/design.json','requirement.md','scripts/run_ci.py','scripts/ci_support.py','scripts/build_cad.py','scripts/calculate.py','scripts/check_geometric_fit.py','scripts/run_fem.py','scripts/render_fem.py']
+        names=['config/design.json','requirement.md','scripts/run_ci.py','scripts/ci_support.py','scripts/build_cad.py','scripts/calculate.py','scripts/check_geometric_fit.py','scripts/run_fem.py','scripts/render_fem.py','scripts/corrective_actions.py','config/design_v1_reference.json','config/design_v2_candidate.json']
         names += [p.relative_to(self.root).as_posix() for p in sorted((self.root/'tests').glob('test_*.py'))]
         for name in names:
             if (self.root/name).is_file():self.executed_sources.setdefault(name,sha256(self.root/name))
@@ -100,14 +100,14 @@ class CI:
         m=re.search(r'Ran\s+(\d+)\s+tests?',result['stdout']+'\n'+result['stderr'])
         self.unit_count=int(m.group(1)) if m else 0
         transcript=result['stdout']+'\n'+result['stderr']
-        mandatory_modules=['test_ci_runner','test_calculations','test_geometric_fit']
+        mandatory_modules=['test_ci_runner','test_calculations','test_geometric_fit','test_corrective_actions']
         modules_executed=all(name+'.' in transcript for name in mandatory_modules)
-        ok=result['returncode']==0 and self.unit_count>=20 and modules_executed
+        ok=result['returncode']==0 and self.unit_count>=46 and modules_executed
         self.functional=self.functional and ok
         self.stages.append({k:v for k,v in result.items() if k not in ['stdout','stderr']}|{'name':'unit_and_negative_tests','test_count':self.unit_count})
         self.record('unit_and_negative_tests',['R08','R15','R16'],'PASS' if ok else 'ERROR',
                     'Independent unit tests and deliberate-negative controls executed.',category='execution',
-                    observed={'exit_code':result['returncode'],'tests_run':self.unit_count,'mandatory_test_modules_executed':modules_executed},criterion='All three mandatory test modules executed; at least 20 tests; exit 0',
+                    observed={'exit_code':result['returncode'],'tests_run':self.unit_count,'mandatory_test_modules_executed':modules_executed},criterion='All four mandatory test modules executed; at least 46 tests; exit 0',
                     next_action='' if ok else 'Inspect the unittest failures in the CI log; repair implementation or fixtures without disabling controls.',evidence=[self.log_relative])
 
     def computational_stage(self,name,command,result_path,requirements):

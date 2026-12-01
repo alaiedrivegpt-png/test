@@ -1,0 +1,147 @@
+{
+  "assumptions": {
+    "width_tolerance_mm": 0.05,
+    "measurement_uncertainty_mm": 0.02,
+    "geometric_rib_overlap_mm": 0.01,
+    "fixed_rib_offset_mm": 0.3
+  },
+  "baseline": {
+    "CA01": {
+      "core_mm": 31.55,
+      "rib_envelope_mm": 31.85,
+      "worst_flat_clearance_mm": -0.4557000000000002,
+      "worst_diametral_rib_overlap_mm": 1.0714000000000001,
+      "corner_containment": false,
+      "pass": false
+    },
+    "CA03": {
+      "opening_range_mm": [
+        30.7086,
+        32.7914
+      ],
+      "count": 5,
+      "gaps_mm": [
+        [
+          30.7086,
+          31.52
+        ],
+        [
+          31.569999999999997,
+          31.62
+        ],
+        [
+          31.669999999999998,
+          31.720000000000002
+        ],
+        [
+          31.77,
+          31.82
+        ],
+        [
+          31.869999999999997,
+          31.919999999999998
+        ],
+        [
+          31.969999999999995,
+          32.7914
+        ]
+      ],
+      "pass": false
+    },
+    "CA04": {
+      "plate_mm": 7.8,
+      "assumed_plate_tolerance_mm": 0.1,
+      "minimum_projection_mm": 8.881784197001252e-16,
+      "maximum_fixture_stack_mm": 9.9,
+      "pass": false
+    }
+  },
+  "candidate": {
+    "CA01": {
+      "pass": true,
+      "extremes": [
+        {
+          "opening_mm": 30.7086,
+          "core_mm": 30.5,
+          "rib_envelope_mm": 30.8,
+          "worst_flat_clearance_mm": 0.06930000000000014,
+          "worst_diametral_rib_overlap_mm": 0.021399999999999437,
+          "corner_containment": true,
+          "pass": true
+        },
+        {
+          "opening_mm": 32.7914,
+          "core_mm": 32.6,
+          "rib_envelope_mm": 32.9,
+          "worst_flat_clearance_mm": 0.06070000000000064,
+          "worst_diametral_rib_overlap_mm": 0.03859999999999843,
+          "corner_containment": true,
+          "pass": true
+        }
+      ]
+    },
+    "CA03": {
+      "opening_range_mm": [
+        30.7086,
+        32.7914
+      ],
+      "count": 44,
+      "gaps_mm": [],
+      "pass": true
+    },
+    "CA04": {
+      "plate_mm": 7.65,
+      "assumed_plate_tolerance_mm": 0.1,
+      "minimum_projection_mm": 0.15000000000000036,
+      "maximum_fixture_stack_mm": 9.9,
+      "pass": true
+    }
+  },
+  "coupon_envelopes_mm": [
+    30.75,
+    30.8,
+    30.85,
+    30.9,
+    30.95,
+    31.0,
+    31.05,
+    31.1,
+    31.15,
+    31.2,
+    31.25,
+    31.3,
+    31.35,
+    31.4,
+    31.45,
+    31.5,
+    31.55,
+    31.6,
+    31.65,
+    31.7,
+    31.75,
+    31.8,
+    31.85,
+    31.9,
+    31.95,
+    32.0,
+    32.05,
+    32.1,
+    32.15,
+    32.2,
+    32.25,
+    32.3,
+    32.35,
+    32.4,
+    32.45,
+    32.5,
+    32.55,
+    32.6,
+    32.65,
+    32.7,
+    32.75,
+    32.8,
+    32.85,
+    32.9
+  ],
+  "physical_qualification": false
+}

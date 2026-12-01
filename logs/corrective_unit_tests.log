@@ -1,0 +1,8 @@
+test_CA01_core_tolerance_and_fixed_rib_geometry (test_corrective_actions.CorrectiveActionTests.test_CA01_core_tolerance_and_fixed_rib_geometry) ... ok
+test_CA03_continuous_coupon_coverage (test_corrective_actions.CorrectiveActionTests.test_CA03_continuous_coupon_coverage) ... ok
+test_CA04_sleeve_projection_and_fixture_stack (test_corrective_actions.CorrectiveActionTests.test_CA04_sleeve_projection_and_fixture_stack) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

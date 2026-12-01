@@ -1,0 +1,49 @@
+{
+  "cadquery": "2.8.0",
+  "OCP": "7.9.3.1",
+  "checks": [
+    {
+      "profile": "minimum",
+      "opening_mm": 30.7086,
+      "nominal_core_mm": 30.5,
+      "nominal_rib_envelope_mm": 30.8,
+      "oversize_core_intersection_mm3": 0,
+      "oversize_core_clearance_mm": 0.06930000000000014,
+      "undersize_printed_rib_intersection_mm3": 0.03456071466666592,
+      "prohibited_intersection_mm3": 0,
+      "undersize_core_intersection_mm3": 0,
+      "pass": true
+    },
+    {
+      "profile": "nominal",
+      "opening_mm": 31.75,
+      "nominal_core_mm": 31.55,
+      "nominal_rib_envelope_mm": 31.85,
+      "oversize_core_intersection_mm3": 0,
+      "oversize_core_clearance_mm": 0.0649999999999995,
+      "undersize_printed_rib_intersection_mm3": 0.06792000000000767,
+      "prohibited_intersection_mm3": 0,
+      "undersize_core_intersection_mm3": 0,
+      "pass": true
+    },
+    {
+      "profile": "maximum",
+      "opening_mm": 32.7914,
+      "nominal_core_mm": 32.6,
+      "nominal_rib_envelope_mm": 32.9,
+      "oversize_core_intersection_mm3": 0,
+      "oversize_core_clearance_mm": 0.06070000000000064,
+      "undersize_printed_rib_intersection_mm3": 0.11244231466663565,
+      "prohibited_intersection_mm3": 0,
+      "undersize_core_intersection_mm3": 0,
+      "pass": true
+    }
+  ],
+  "negative_control": {
+    "v1_core_collision_mm3": 1342.7864987999997,
+    "pass": true
+  },
+  "scope": "Constructed straight engagement profiles with original triangular ribs; not actual delivered full assembly or root fillet. Physical fit not established.",
+  "physical_qualification": false,
+  "pass": true
+}
