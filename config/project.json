@@ -1,0 +1,25 @@
+{
+  "schema": "engineering-project-v1",
+  "requirements": [
+    {
+      "id": "R01",
+      "title": "Approved project-specific requirements"
+    }
+  ],
+  "inputs": [
+    "requirement.md",
+    "config/project.json",
+    "config/tools.json"
+  ],
+  "stages": [],
+  "physical": [
+    {
+      "id": "qualification",
+      "requirements": [
+        "R01"
+      ],
+      "record": null
+    }
+  ],
+  "required_artifacts": []
+}
