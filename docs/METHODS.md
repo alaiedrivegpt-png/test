@@ -1,0 +1,14 @@
+# Adapter and evidence contract
+
+Configure each stage in config/project.json with id, requirements, full and audit command arrays, version_command, and result path. The runner appends --run-id ID. A project adapter must execute the real tool, capture logs and write JSON with run_id, execution_complete, input_hashes (all configured inputs plus actual stage dependencies), artifact_hashes (nonempty, including raw evidence), and checks (id, requirements, status, message, next_action, evidence paths, observed, criterion). Exit 0/1/2 must match checks; execution errors return 3. Audit adapters must independently recompute verdicts from evidence and detect tampering; hashes alone cannot authenticate fabricated data. No shell commands by default; direct executable approval is not process isolation. Review adapter code and transitive tool invocations.
+
+## Optional engineering profiles
+- CAD: parametric authoritative configuration; native FreeCAD and STEP; independent CadQuery/OCC import, validity, volume, dimensional, collision and clearance checks. Distinguish intentional interference and real physical fit.
+- FEM: real Gmsh and CalculiX execution; mesh quality/Jacobians, equilibrium, convergence, independent analytical comparisons, unit consistency; retain decks, logs, raw fields and document omissions. Project defines loads, boundary conditions and thresholds.
+- Physical: structured status, operator, date, observations, evidence_hashes; absent records BLOCKED. Never fabricate physical results.
+- Reports: generate from current results and source snapshot, preserve formulas/units and limitations. Export PDF with real renderer, record version, hashes, page count. Actual visual review must be separate, with reviewer and observations. Native Google Docs requires authenticated access and readback. No copied report identifiers.
+- Procurement: record supplier, URL, catalogue ID, currency, date, quantities, quotes vs actual prices; retain source hashes.
+- Evidence: record source URL, retrieval date, publisher, use, file hash and historical/current distinction. Keep logs and results with release; mutable logs/results are excluded from static manifest and have stage-level hashes. The archive command packages snapshots, not engineering approval; consult latest CI verdict. Do not distribute secrets. Preserve immutable release directories.
+- Iteration: use results/next_iteration.md; repair inputs or collect evidence, never edit verdicts. Negative controls should mutate isolated copies and independently recompute raw evidence; never alter originals.
+
+The supplied core tests exercise infrastructure only. Add project-specific unit, integration, independent reference, and deliberate-negative tests. Optional tools are not installed or validated by this template. Project-specific report generators and engineering adapters are intentionally absent.

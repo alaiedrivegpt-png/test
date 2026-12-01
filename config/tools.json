@@ -1,0 +1,30 @@
+{
+  "schema": "approved-tools-v1",
+  "approved_executables": [
+    "python"
+  ],
+  "optional_profiles": {
+    "cad": [
+      "FreeCAD 1.0.0",
+      "CadQuery 2.7.0",
+      "cadquery-ocp 7.8.1.1.post1"
+    ],
+    "fem": [
+      "Gmsh 4.15.2",
+      "CalculiX 2.23"
+    ],
+    "numerical": [
+      "NumPy 2.3.5",
+      "Matplotlib 3.10.8",
+      "Plotly 7.1.0"
+    ],
+    "report": [
+      "python-docx 1.2.0",
+      "LibreOffice",
+      "pypdf",
+      "Poppler",
+      "Google Docs"
+    ]
+  },
+  "note": "Optional profiles are historical tested versions, not active executable approvals. Approve exact commands and pin full dependencies per project. This policy checks direct stage executables, not a sandbox for child processes."
+}
